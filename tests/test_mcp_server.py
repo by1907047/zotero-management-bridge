@@ -26,6 +26,14 @@ class FakeServer(mcp.ZoteroBridgeMCPServer):
 
 
 class MCPServerTests(unittest.TestCase):
+    def test_sync_status_read_only(self):
+        server = FakeServer()
+        response = server.call_tool("zmb_sync_status", {"keys": ["ABC23456"], "timeout": 8})
+        self.assertEqual(response["operation"], "sync-status")
+        self.assertEqual(response["mode"], "dry-run")
+        self.assertEqual(response["args"], {"keys": ["ABC23456"]})
+        self.assertEqual(server.calls[0]["timeout"], 8)
+
     def test_initialize(self):
         server = FakeServer()
         response = mcp.handle_message(server, {

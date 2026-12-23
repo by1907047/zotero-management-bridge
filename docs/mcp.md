@@ -57,6 +57,7 @@ The adapter exposes these tools:
 
 - `zmb_request`: generic bridge operation wrapper.
 - `zmb_status`
+- `zmb_sync_status` — summarize local file sync states, optionally filtered by attachment keys. See [sync diagnostics](api.md#sync-diagnostics).
 - `zmb_capabilities`
 - `zmb_add_items_to_collection`
 - `zmb_list_collections`

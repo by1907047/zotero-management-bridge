@@ -1,8 +1,14 @@
 # Zotero Management Bridge
 
-Zotero Management Bridge is a local Zotero plugin plus CLI helper that exposes a controlled management API for automation agents and scripts.
+Manage a local Zotero library from an MCP client or the command line. Search items, inspect attachments and preview changes before applying them through Zotero's own API.
 
-The bridge is intentionally not a web scraper, downloader, or arbitrary JavaScript runner. It runs inside Zotero and provides whitelisted query, execution, verification, and reporting operations against the local Zotero library.
+[Download v0.4.2 for Zotero](https://github.com/by1907047/zotero-management-bridge/releases/download/v0.4.2/zotero-management-bridge-0.4.2.xpi) · [Release notes](https://github.com/by1907047/zotero-management-bridge/releases/tag/v0.4.2) · [MCP setup](docs/mcp.md)
+
+## What's new in v0.4.2
+
+- Adds Zotero 10 support, tested on Windows with Zotero 10.0.11.
+- On Windows, choose whether closing the main window hides Zotero in the tray or exits. You can remember or reset that choice.
+- Inspect attachment sync states without starting a sync. The bridge also explains what to check when a request times out.
 
 ## Goals
 
@@ -10,14 +16,6 @@ The bridge is intentionally not a web scraper, downloader, or arbitrary JavaScri
 - Keep dangerous actions explicit, auditable, and dry-run first.
 - Support linked-attachment workflows without mutating `linkMode` in place.
 - Return structured JSON by default and write reports only when requested or useful.
-
-## API Layers
-
-- `query-*`: status, capabilities, collections, item search, item details, children, attachments, missing files, duplicates, recent items.
-- `execute-*`: create/update items, collections, tags, attachment links, trash by key, erase trash by key.
-- `guard-*`: preflight, dry-run plans, file validation, post-apply verification.
-- `maintenance-*`: stored-file to cloud copy, linked-copy creation, old stored attachment cleanup, path repair.
-- `report-*`: structured responses and optional JSON reports for batch or dangerous operations.
 
 ## Install
 
@@ -28,17 +26,20 @@ The bridge is intentionally not a web scraper, downloader, or arbitrary JavaScri
 
 The plugin starts a local file queue under the Zotero profile directory by default. A client writes request JSON into `requests/`, and the plugin writes response JSON into `responses/`.
 
-## Update
+## Updating
 
-Release builds use GitHub Releases plus `updates.json`. Zotero can update the plugin when automatic updates are allowed for the add-on. `Default` follows Zotero's global add-on update setting; `On` always allows updates for this add-on; `Off` disables them for this add-on.
+Zotero checks the [update manifest](https://raw.githubusercontent.com/by1907047/zotero-management-bridge/main/updates.json) for newer plugin releases. In **Tools → Plugins**, enable **Update Plugins Automatically** in the gear menu. Set **Allow automatic updates** for this plugin to **Default** or **On**. To check immediately, choose **Check for Updates**.
 
-If a user is stranded on an older beta that does not discover updates, install the latest `.xpi` manually once. From `v0.3.0-beta.3` onward, both `manifest.json` and legacy `install.rdf` include the hosted update URL.
+If an older plugin stays disabled after a Zotero upgrade, install the [latest XPI](https://github.com/by1907047/zotero-management-bridge/releases/latest) from the gear menu. Zotero will not automatically replace an equal or higher version.
+
+**MCP and CLI users** should also update the local repository or download the matching source archive, then restart their MCP server to load the new tools. Zotero updates only the XPI.
 
 ## Supported Operations
 
 Read-only:
 
 - `status`
+- `sync-status`
 - `capabilities`
 - `list-collections`
 - `search-items`
@@ -172,24 +173,24 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 
 The generated `.xpi` appears under `dist/`.
 
-## Updates
-
-Installed builds can update through Zotero when `manifest.json` and `install.rdf` point to a hosted `updates.json`.
-
-This repository uses:
-
-```text
-https://raw.githubusercontent.com/by1907047/zotero-management-bridge/main/updates.json
-```
-
-Release assets should be uploaded to GitHub Releases, and `updates.json` should point to the matching `.xpi` with a SHA-256 `update_hash`.
-
 ## API Documentation
 
 See [docs/api.md](docs/api.md) for request/response examples and operation safety levels.
 
 ## Compatibility
 
-Target: Zotero 7+ manifest format, tested locally against Zotero 9.
+The manifest targets Zotero 7 through 10. If an older version is marked incompatible after upgrading Zotero, use Tools → Plugins → gear → Install Plugin From File and select the new XPI. Copying files into an existing profile can leave stale plugin metadata.
+
+### Windows tray (optional)
+
+On Windows, minimize sends the window to the taskbar. Left-click the tray icon once to restore a hidden window. Right-click for Show Zotero or Exit Zotero. In Windows taskbar settings, look for **Zotero Management Bridge**. The tray helper uses a stable filename across sessions.
+
+Closing the main library window on Windows prompts you to hide to the tray, exit Zotero, or cancel. Check **Remember my choice** to skip the prompt on later launches. Cancel and Escape never save a choice. Change the setting under **Tools → When closing the main window**. Choose **Ask every time** to reset it. Use **File → Exit** to quit explicitly even when hiding is the default. Closing a separate reader window does not change this setting.
+
+This action extracts and launches a local .NET Framework WinForms helper built from [windows/BridgeTray.cs](windows/BridgeTray.cs). It checks the Zotero process and main window, displays a notification icon and exits with Zotero. It does not read library data or communicate over the network. It requires neither Codex nor a running MCP server. Building the XPI uses Windows PowerShell or PowerShell on Windows with the .NET Framework 4.x compiler.
+
+### Attachment sync diagnostics
+
+Call MCP tool `zmb_sync_status` for local state counts. Pass attachment keys to inspect a batch. Existing clients can call `zmb_request` with operation `sync-status` until MCP tools are refreshed. See [sync diagnostics](docs/api.md#sync-diagnostics).
 
 Zotero plugins have full access to Zotero and local files. Install only code you trust.

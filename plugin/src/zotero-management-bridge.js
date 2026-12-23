@@ -320,6 +320,7 @@ var ZoteroManagementBridge = {
     if (!["dry-run", "apply"].includes(mode)) {
       throw new Error(`Invalid mode: ${mode}`);
     }
+    if (operation === "sync-status") return await this.operationSyncStatus(args);
     if (operation === "status") return await this.operationStatus(args);
     if (operation === "capabilities") return await this.operationCapabilities(args);
     if (operation === "list-collections") return await this.operationListCollections(args);
@@ -344,6 +345,37 @@ var ZoteroManagementBridge = {
     throw new Error(`Unknown operation: ${operation}`);
   },
 
+  async operationSyncStatus(args = {}) {
+    if (args.keys !== undefined && (!Array.isArray(args.keys) ||
+        !args.keys.length || args.keys.some(k => typeof k !== "string" || !k.trim()))) {
+      throw new Error("Provide non-empty attachment keys or omit keys to summarize the personal library");
+    }
+    const selected = args.keys ? new Set(args.keys) : null;
+    const local = Zotero.Sync.Storage.Local;
+    const states = ["TO_UPLOAD", "TO_DOWNLOAD", "IN_SYNC", "FORCE_UPLOAD",
+      "FORCE_DOWNLOAD", "IN_CONFLICT"];
+    const summary = {};
+    const details = [];
+    for (const item of await this.allAttachmentItems()) {
+      if (selected && !selected.delete(item.key)) continue;
+      let state = "EXTERNAL";
+      if (item.isImportedAttachment()) {
+        const value = item.attachmentSyncState;
+        state = states.find(s => typeof value === "number" &&
+          local["SYNC_STATE_" + s] === value) || "UNKNOWN";
+      }
+      summary[state] = (summary[state] || 0) + 1;
+      if (selected || args.details === true) details.push({ key: item.key, state });
+    }
+    return {
+      ok: true, summary, details, missingKeys: selected ? [...selected] : [],
+      fileSyncEnabled: !!Zotero.Prefs.get("sync.storage.enabled"),
+      autoSync: !!Zotero.Prefs.get("sync.autoSync"),
+      protocol: Zotero.Prefs.get("sync.storage.protocol"),
+      syncInProgress: !!Zotero.Sync.Runner.syncInProgress
+    };
+  },
+
   async operationStatus(args) {
     return {
       ok: true,
@@ -364,6 +396,7 @@ var ZoteroManagementBridge = {
       operations: {
         readOnly: [
           "status",
+          "sync-status",
           "capabilities",
           "list-collections",
           "search-items",

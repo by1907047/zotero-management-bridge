@@ -7,7 +7,7 @@ The plugin uses the Zotero 7+ WebExtension-style `manifest.json` and `bootstrap.
 The alpha manifest currently sets:
 
 - `strict_min_version`: `6.999`
-- `strict_max_version`: `9.*`
+- `strict_max_version`: `10.*`
 
 Raise the max version only after testing with that Zotero version.
 
@@ -93,3 +93,13 @@ Before publishing a release:
 - `v0.4.0-beta.0`: community-preview release with `create-item`, MCP create support, configurable attachment-root messaging, CLI BOM handling, and CI.
 - `v0.4.0`: first community release, with beta suffix removed for public distribution.
 - `v0.4.1`: safer collection assignment with exact paths, DOI duplicate protection, and MCP support for adding existing items to collections.
+
+- v0.4.2 adds Zotero 10 compatibility, sync diagnostics, timeout guidance and Windows tray integration.
+
+Build on Windows with the .NET Framework 4.x compiler. Run node tests/test_sync_status.js and node tests/test_tray.js. Publish the tested XPI before updating the public update feed with its checksum.
+
+The Windows close prompt stores ask, hide or exit in extensions.zoteroManagementBridge.closeAction. Run node tests/test_tray.js for decision and cleanup tests. Check close and restore on Windows with a separate reader open, then reset the choice from the Tools menu.
+
+Zotero 10's library toolbar invokes window.close() directly. Handle its titlebar-close command in the capture phase, in addition to native close events. Verify both the X button and Alt+F4, and confirm unrelated toolbar commands still work. The helper uses the same executable path on each launch so Windows retains the notification preference. Compare the helper with the XPI before launching. Reuse matching read-only files and replace outdated copies. After packaging, run ./tests/test_tray_files.ps1 to test the packaged script with read-only and locked files on Windows.
+
+Left-click the notification icon once to restore the library window. A right-click opens the menu and should leave the window hidden until the user chooses an action.

@@ -1,6 +1,6 @@
 # Zotero Management API
 
-Operation names are stable for the `v0.4.1` community release, but may still change before `v1.0`.
+Operation names are stable for the `v0.4.2` release, but may still change before `v1.0`.
 
 ## Request Shape
 
@@ -318,3 +318,13 @@ For longer requests, store args in a file and pass `@path`:
 ```powershell
 python cli/zotero_bridge.py plugin-request --operation update-item-fields --mode dry-run --args-json '@request-args.json' --wait
 ```
+
+## Sync diagnostics
+
+Use MCP tool zmb_sync_status with optional attachment keys or submit the following read-only request.
+
+    {"operation":"sync-status","mode":"dry-run","args":{"keys":["ABC23456"]}}
+
+Without keys, the personal library is summarized. Set details to true to list all attachment keys and local states. The result includes missingKeys, protocol, fileSyncEnabled, autoSync and syncInProgress. Stored attachments can be TO_UPLOAD, TO_DOWNLOAD, IN_SYNC, FORCE_UPLOAD, FORCE_DOWNLOAD, IN_CONFLICT or UNKNOWN. Linked files and URLs are EXTERNAL. IN_SYNC reflects Zotero's local state only. This operation never starts sync, checks a remote quota or opens attachments.
+
+A timeout can leave a request queued. Verify the active Zotero profile and plugin compatibility, then check for an existing response and inspect the target before repeating any write.

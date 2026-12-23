@@ -3,13 +3,13 @@
     "zotero-management-bridge@example.org": {
       "updates": [
         {
-          "version": "0.4.1",
-          "update_link": "https://github.com/by1907047/zotero-management-bridge/releases/download/v0.4.1/zotero-management-bridge-0.4.1.xpi",
-          "update_hash": "sha256:130c2d4201dc1703f54ad9e120de113ce8599e92910e86c65c01b47d5f283971",
+          "version": "0.4.2",
+          "update_link": "https://github.com/by1907047/zotero-management-bridge/releases/download/v0.4.2/zotero-management-bridge-0.4.2.xpi",
+          "update_hash": "sha256:4aececef4e1cbc39df9ccfb84415648ca77904f947f401bc6ff453b1c319e900",
           "applications": {
             "zotero": {
               "strict_min_version": "6.999",
-              "strict_max_version": "9.*"
+              "strict_max_version": "10.*"
             }
           }
         }

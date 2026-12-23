@@ -22,7 +22,7 @@ import zotero_bridge
 
 
 SERVER_NAME = "zotero-management-bridge"
-SERVER_VERSION = "0.4.1"
+SERVER_VERSION = "0.4.2"
 PROTOCOL_VERSION = "2025-06-18"
 
 
@@ -72,6 +72,15 @@ TOOLS: list[dict[str, Any]] = [
             "confirmApply": COMMON_CONFIRM,
         }, ["operation"]),
         "annotations": {"readOnlyHint": False, "destructiveHint": True},
+    },
+    {
+        "name": "zmb_sync_status",
+        "description": "Read local personal-library file sync states without syncing. Optionally filter by attachment keys.",
+        "inputSchema": object_schema({
+            "keys": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+            "details": {"type": "boolean"},
+            "timeout": COMMON_TIMEOUT,
+        }),
     },
     {
         "name": "zmb_status",
@@ -305,6 +314,7 @@ class ZoteroBridgeMCPServer:
             )
 
         mapping = {
+            "zmb_sync_status": ("sync-status", "dry-run", {"timeout"}),
             "zmb_status": ("status", "dry-run", set()),
             "zmb_capabilities": ("capabilities", "dry-run", set()),
             "zmb_list_collections": ("list-collections", "dry-run", set()),

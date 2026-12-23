@@ -458,7 +458,11 @@ def wait_for_plugin_response(response_path: Path, timeout: int | float = 60) -> 
         if response_path.exists():
             return json.loads(response_path.read_text(encoding="utf-8"))
         time.sleep(0.25)
-    raise TimeoutError(str(response_path))
+    raise TimeoutError(
+        f"No bridge response in {timeout}s. Check Zotero is open, the Management Bridge "
+        "plugin is enabled and compatible, and the profile queue matches. "
+        f"A timed-out request may still run. Check before retrying: {response_path}"
+    )
 
 
 def submit_plugin_request(

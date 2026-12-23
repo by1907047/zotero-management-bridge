@@ -4,7 +4,7 @@ This document tracks the current community release state and what remains before
 
 Current target:
 
-- Current version: `v0.4.1`
+- Published version: `v0.4.2`
 - Next community maintenance target: `v0.4.x`
 - Stable target: `v1.0.0` after real-world testing by more than one library/workflow
 
